@@ -4,6 +4,7 @@ var express = require('express'),
     locale = require('../lib/locale'),
     db = require('../lib/database'),
     lib = require('../lib/explorer'),
+    async = require('async'),
     qr = require('qr-image');
 
 function route_get_block(res, blockhash) {
@@ -177,11 +178,30 @@ function route_get_index(res, error) {
   }
 }
 
+function find_address_with_aliases(hash, cb) {
+  const candidates = lib.address_aliases(hash);
+  let found = null;
+
+  async.eachSeries(candidates, function(candidate, loop) {
+    if (found != null)
+      return loop();
+
+    db.get_address(candidate, false, function(address) {
+      if (address)
+        found = address;
+
+      loop();
+    });
+  }, function() {
+    return cb(found);
+  });
+}
+
 function route_get_address(res, hash) {
   // check if trying to load a special address
   if (hash != null && hash.toLowerCase() != 'coinbase' && ((hash.toLowerCase() == 'hidden_address' && settings.address_page.enable_hidden_address_view == true) || (hash.toLowerCase() == 'unknown_address' && settings.address_page.enable_unknown_address_view == true) || (hash.toLowerCase() != 'hidden_address' && hash.toLowerCase() != 'unknown_address'))) {
-    // lookup address in local collection
-    db.get_address(hash, false, function(address) {
+    // lookup address in local collection (including falcon/p2sh aliases)
+    find_address_with_aliases(hash, function(address) {
       if (address)
         res.render('address', { active: 'address', address: address, showSync: db.check_show_sync_message()});
       else
@@ -462,7 +482,7 @@ router.post('/search', function(req, res) {
         });
       }
     } else {
-      db.get_address(query, false, function(address) {
+      find_address_with_aliases(query, function(address) {
         if (address)
           res.redirect('/address/' + address.a_id);
         else {
