@@ -164,6 +164,7 @@
   "mkt_type": "Type",
   "mkt_time_stamp": "Time Stamp",
   "mkt_select": "Market Select",
+  "mkt_unexpected_api_data": "Received unexpected API data response",
 
   // claim address view
   "claim_title": "{1} Wallet Address Claim",

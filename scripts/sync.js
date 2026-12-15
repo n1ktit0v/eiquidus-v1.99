@@ -484,9 +484,8 @@ if (database == 'peers') {
                         if (split_pair.length == 2) {
                           // lookup the exchange in the market collection
                           db.check_market(key, split_pair[0], split_pair[1], function(mkt, exists) {
-                            // check if exchange trading pair exists in the market collection
-                            if (exists) {
-                              // automatically pause for 2 seconds in between requests
+                            // update market data (with 2 second pause between requests)
+                            var update_pair = function() {
                               rateLimit.schedule(function() {
                                 // update market data
                                 db.update_markets_db(key, split_pair[0], split_pair[1], function(err) {
@@ -505,11 +504,17 @@ if (database == 'peers') {
                                   }
                                 });
                               });
+                            };
+
+                            // check if exchange trading pair exists in the market collection
+                            if (exists) {
+                              update_pair();
                             } else {
-                              console.log('error: entry for %s does not exist in markets database.', key);
-                              complete++;
-                              if (complete == total_pairs)
-                                get_last_usd_price();
+                              // entry does not exist yet so create the initial entry first, then update market data
+                              console.log('creating initial entry for %s[%s/%s] in markets database.', key, split_pair[0], split_pair[1]);
+                              db.create_market(split_pair[0], split_pair[1], key, function() {
+                                update_pair();
+                              });
                             }
                           });
                         }
