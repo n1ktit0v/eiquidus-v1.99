@@ -250,7 +250,7 @@ app.use('/ext/getcurrentprice', function(req, res) {
   // check if the getcurrentprice api is enabled
   if (settings.api_page.enabled == true && settings.api_page.public_apis.ext.getcurrentprice.enabled == true) {
     db.get_stats(settings.coin.name, function (stats) {
-      eval('var p_ext = { "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": stats.last_price, "last_price_usd": stats.last_usd_price, }');
+      eval('var p_ext = { "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": (stats.last_price == null || stats.last_price == "" ? 0 : stats.last_price), "last_price_usd": (stats.last_usd_price == null || stats.last_usd_price == "" ? 0 : stats.last_usd_price), }');
       res.send(p_ext);
     });
   } else
@@ -266,12 +266,12 @@ app.use('/ext/getbasicstats', function(req, res) {
       if (settings.api_page.public_apis.rpc.getmasternodecount.enabled == true && settings.api_cmds['getmasternodecount'] != null && settings.api_cmds['getmasternodecount'] != '') {
         // masternode count api is available
         lib.get_masternodecount(function(masternodestotal) {
-          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": (stats.supply ? stats.supply : 0), "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": stats.last_price, "last_price_usd": stats.last_usd_price, "masternode_count": masternodestotal.total }');
+          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": (stats.supply == null || stats.supply == "" ? 0 : stats.supply), "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": (stats.last_price == null || stats.last_price == "" ? 0 : stats.last_price), "last_price_usd": (stats.last_usd_price == null || stats.last_usd_price == "" ? 0 : stats.last_usd_price), "masternode_count": masternodestotal.total }');
           res.send(p_ext);
         });
       } else {
         // masternode count api is not available
-        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": (stats.supply ? stats.supply : 0), "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": stats.last_price, "last_price_usd": stats.last_usd_price }');
+        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": (stats.supply == null || stats.supply == "" ? 0 : stats.supply), "last_price_' + settings.markets_page.default_exchange.trading_pair.split('/')[1].toLowerCase() + '": (stats.last_price == null || stats.last_price == "" ? 0 : stats.last_price), "last_price_usd": (stats.last_usd_price == null || stats.last_usd_price == "" ? 0 : stats.last_usd_price) }');
         res.send(p_ext);
       }
     });
@@ -453,9 +453,9 @@ app.use('/ext/getsummary', function(req, res) {
                     res.send({
                       difficulty: (difficulty ? difficulty : '-'),
                       difficultyHybrid: difficultyHybrid,
-                      supply: (stats == null || stats.supply == null ? 0 : stats.supply),
+                      supply: (stats == null || stats.supply == null || stats.supply == '' ? 0 : stats.supply),
                       hashrate: hashrate,
-                      lastPrice: (stats == null || stats.last_price == null ? 0 : stats.last_price),
+                      lastPrice: (stats == null || stats.last_price == null || stats.last_price == '' ? 0 : stats.last_price),
                       connections: (connections ? connections : '-'),
                       masternodeCountOnline: (masternodestotal ? mn_enabled : '-'),
                       masternodeCountOffline: (masternodestotal ? Math.floor(mn_total - mn_enabled) : '-'),
@@ -466,9 +466,9 @@ app.use('/ext/getsummary', function(req, res) {
                     res.send({
                       difficulty: (difficulty ? difficulty : '-'),
                       difficultyHybrid: difficultyHybrid,
-                      supply: (stats == null || stats.supply == null ? 0 : stats.supply),
+                      supply: (stats == null || stats.supply == null || stats.supply == '' ? 0 : stats.supply),
                       hashrate: hashrate,
-                      lastPrice: (stats == null || stats.last_price == null ? 0 : stats.last_price),
+                      lastPrice: (stats == null || stats.last_price == null || stats.last_price == '' ? 0 : stats.last_price),
                       connections: (connections ? connections : '-'),
                       blockcount: (blockcount ? blockcount : '-')
                     });
