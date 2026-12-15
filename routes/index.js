@@ -202,9 +202,11 @@ function route_get_address(res, hash) {
   if (hash != null && hash.toLowerCase() != 'coinbase' && ((hash.toLowerCase() == 'hidden_address' && settings.address_page.enable_hidden_address_view == true) || (hash.toLowerCase() == 'unknown_address' && settings.address_page.enable_unknown_address_view == true) || (hash.toLowerCase() != 'hidden_address' && hash.toLowerCase() != 'unknown_address'))) {
     // lookup address in local collection (including falcon/p2sh aliases)
     find_address_with_aliases(hash, function(address) {
-      if (address)
+      if (address) {
+        // display the falcon encoding when the stored address is the P2SH form (a_id stays as stored for db lookups)
+        address.display_a_id = lib.falcon_display_address(address.a_id);
         res.render('address', { active: 'address', address: address, showSync: db.check_show_sync_message()});
-      else
+      } else
         route_get_index(res, hash + ' not found');
     });
   } else
