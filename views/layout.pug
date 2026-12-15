@@ -223,7 +223,7 @@ html(lang='en')
               if (!isNaN(json.difficulty))
                 diffString = Number(json.difficulty).toLocaleString('en',{'minimumFractionDigits':2,'maximumFractionDigits':8,'useGrouping':true});
               if (!isNaN(json.supply))
-                supplyString = parseInt(parseFloat(json.supply).toFixed(0)).toLocaleString('en');
+                supplyString = Number(parseFloat(json.supply).toFixed(8)).toLocaleString('en', {'maximumFractionDigits': 8, 'useGrouping': true});
               if (!isNaN(json.hashrate))
                 hashrateString = Number(json.hashrate).toLocaleString('en',{'minimumFractionDigits':2,'maximumFractionDigits':8,'useGrouping':true});
 
